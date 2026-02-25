@@ -3,129 +3,176 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Світовий Час</title>
+    <title>Світовий Час з Аналоговими Годинниками</title>
     <style>
-        /* Стильний градієнтний фон */
         body {
             margin: 0;
             padding: 20px;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
             min-height: 100vh;
             color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        h1 {
-            width: 100%;
-            text-align: center;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-            margin-bottom: 30px;
-        }
-
-        /* Контейнер для годинників */
         .clock-container {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
             width: 100%;
-            max-width: 1200px;
+            max-width: 1300px;
+            padding: 20px;
         }
 
-        /* Стиль картки годинника (скляний ефект) */
         .clock-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
             padding: 20px;
             text-align: center;
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-            transition: transform 0.3s ease;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            user-select: none;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
 
         .clock-card:hover {
-            transform: translateY(-10px);
-            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.1);
         }
 
         .country-name {
-            font-size: 1.2rem;
-            margin-bottom: 10px;
-            font-weight: bold;
-            display: block;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #00d2ff;
         }
 
-        .time {
-            font-size: 1.8rem;
-            font-family: 'Courier New', Courier, monospace;
-            letter-spacing: 2px;
+        /* Цифровий час */
+        .digital-time {
+            font-size: 2rem;
+            font-weight: bold;
         }
+
+        /* Аналоговий годинник */
+        .analog-clock {
+            display: none; /* Спочатку прихований */
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 4px solid white;
+            position: relative;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            background: white;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            transform: translateX(-50%);
+        }
+
+        .hour-hand { width: 6px; height: 40px; background: #ff4b2b; }
+        .min-hand { width: 4px; height: 60px; background: #00d2ff; }
+        .sec-hand { width: 2px; height: 70px; background: #fff; }
+        
+        /* Центральна точка */
+        .analog-clock::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Клас для відображення аналогового режиму */
+        .show-analog .digital-time { display: none; }
+        .show-analog .analog-clock { display: block; }
+
     </style>
 </head>
 <body>
 
-    <h1>Світовий Час</h1>
+    <h1>Світові Годинники</h1>
+    <p>Натисніть на годинник, щоб змінити його вигляд</p>
 
-    <div class="clock-container" id="clocks">
-        </div>
+    <div class="clock-container" id="clocks"></div>
 
     <script>
-        // Список країн та їх часових поясів
         const locations = [
             { country: "Україна", zone: "Europe/Kyiv" },
             { country: "Франція", zone: "Europe/Paris" },
             { country: "Бельгія", zone: "Europe/Brussels" },
             { country: "Молдова", zone: "Europe/Chisinau" },
             { country: "Польща", zone: "Europe/Warsaw" },
-            { country: "США (Нью-Йорк)", zone: "America/New_York" },
-            { country: "Велика Британія", zone: "Europe/London" },
+            { country: "США (NY)", zone: "America/New_York" },
+            { country: "Британія", zone: "Europe/London" },
             { country: "Швеція", zone: "Europe/Stockholm" },
             { country: "Грузія", zone: "Asia/Tbilisi" },
-            { country: "Австралія (Сідней)", zone: "Australia/Sydney" }
+            { country: "Австралія", zone: "Australia/Sydney" }
         ];
 
         const container = document.getElementById('clocks');
 
-        // Створюємо картки
         locations.forEach((loc, index) => {
             const card = document.createElement('div');
             card.className = 'clock-card';
+            card.onclick = () => card.classList.toggle('show-analog');
+            
             card.innerHTML = `
                 <span class="country-name">${loc.country}</span>
-                <div class="time" id="time-${index}">00:00:00</div>
+                <div class="digital-time" id="digital-${index}">00:00:00</div>
+                <div class="analog-clock">
+                    <div class="hand hour-hand" id="hour-${index}"></div>
+                    <div class="hand min-hand" id="min-${index}"></div>
+                    <div class="hand sec-hand" id="sec-${index}"></div>
+                </div>
             `;
             container.appendChild(card);
         });
 
-        // Функція оновлення часу
-        function updateClocks() {
+        function updateTime() {
             locations.forEach((loc, index) => {
                 const now = new Date();
-                const timeString = now.toLocaleTimeString('uk-UA', {
-                    timeZone: loc.zone,
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit'
-                });
-                document.getElementById(`time-${index}`).textContent = timeString;
+                // Отримуємо час для конкретної зони
+                const dateInZone = new Date(now.toLocaleString('en-US', { timeZone: loc.zone }));
+                
+                const hours = dateInZone.getHours();
+                const minutes = dateInZone.getMinutes();
+                const seconds = dateInZone.getSeconds();
+
+                // Оновлюємо цифровий годинник
+                document.getElementById(`digital-${index}`).textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                // Розраховуємо кути стрілок
+                const hDeg = (hours % 12) * 30 + (minutes / 60) * 30;
+                const mDeg = minutes * 6;
+                const sDeg = seconds * 6;
+
+                document.getElementById(`hour-${index}`).style.transform = `translateX(-50%) rotate(${hDeg}deg)`;
+                document.getElementById(`min-${index}`).style.transform = `translateX(-50%) rotate(${mDeg}deg)`;
+                document.getElementById(`sec-${index}`).style.transform = `translateX(-50%) rotate(${sDeg}deg)`;
             });
         }
 
-        // Запускаємо оновлення кожну секунду
-        setInterval(updateClocks, 1000);
-        updateClocks(); // Викликаємо одразу при завантаженні
+        setInterval(updateTime, 1000);
+        updateTime();
     </script>
 </body>
 </html>
