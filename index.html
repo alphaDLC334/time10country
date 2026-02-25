@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Світовий Час</title>
+    <style>
+        /* Стильний градієнтний фон */
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1 {
+            width: 100%;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        /* Контейнер для годинників */
+        .clock-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* Стиль картки годинника (скляний ефект) */
+        .clock-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            transition: transform 0.3s ease;
+        }
+
+        .clock-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .country-name {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .time {
+            font-size: 1.8rem;
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Світовий Час</h1>
+
+    <div class="clock-container" id="clocks">
+        </div>
+
+    <script>
+        // Список країн та їх часових поясів
+        const locations = [
+            { country: "Україна", zone: "Europe/Kyiv" },
+            { country: "Франція", zone: "Europe/Paris" },
+            { country: "Бельгія", zone: "Europe/Brussels" },
+            { country: "Молдова", zone: "Europe/Chisinau" },
+            { country: "Польща", zone: "Europe/Warsaw" },
+            { country: "США (Нью-Йорк)", zone: "America/New_York" },
+            { country: "Велика Британія", zone: "Europe/London" },
+            { country: "Швеція", zone: "Europe/Stockholm" },
+            { country: "Грузія", zone: "Asia/Tbilisi" },
+            { country: "Австралія (Сідней)", zone: "Australia/Sydney" }
+        ];
+
+        const container = document.getElementById('clocks');
+
+        // Створюємо картки
+        locations.forEach((loc, index) => {
+            const card = document.createElement('div');
+            card.className = 'clock-card';
+            card.innerHTML = `
+                <span class="country-name">${loc.country}</span>
+                <div class="time" id="time-${index}">00:00:00</div>
+            `;
+            container.appendChild(card);
+        });
+
+        // Функція оновлення часу
+        function updateClocks() {
+            locations.forEach((loc, index) => {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('uk-UA', {
+                    timeZone: loc.zone,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                document.getElementById(`time-${index}`).textContent = timeString;
+            });
+        }
+
+        // Запускаємо оновлення кожну секунду
+        setInterval(updateClocks, 1000);
+        updateClocks(); // Викликаємо одразу при завантаженні
+    </script>
+</body>
+</html>
